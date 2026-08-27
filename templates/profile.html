@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+<head><title>{{ username }}'s profile</title></head>
+<body>
+  <h1>Welcome back, {{ username }}</h1>
+
+  <!-- Reflected/stored XSS: bio is rendered with |safe, so any HTML/JS a
+       user saved to their profile (or that an attacker put in a shared
+       note title, see note_title below) executes in every viewer's
+       browser instead of being escaped. -->
+  <div class="bio">{{ bio|safe }}</div>
+
+  <h2>Notes</h2>
+  <ul>
+  {% for note in notes %}
+    <li>{{ note.title|safe }}</li>
+  {% endfor %}
+  </ul>
+</body>
+</html>

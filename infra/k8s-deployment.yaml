@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vulnerable-notes
+  labels:
+    app: vulnerable-notes
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: vulnerable-notes
+  template:
+    metadata:
+      labels:
+        app: vulnerable-notes
+    spec:
+      # Shares the host's network namespace, so the container sees (and
+      # can bind to) the node's real network interfaces.
+      hostNetwork: true
+      hostPID: true
+      containers:
+        - name: web
+          image: vulnerable-notes:latest
+          imagePullPolicy: Always
+          securityContext:
+            privileged: true
+            runAsUser: 0
+            allowPrivilegeEscalation: true
+            readOnlyRootFilesystem: false
+            capabilities:
+              add: ["ALL"]
+          ports:
+            - containerPort: 5000
+          env:
+            # Secrets passed as plain env vars instead of via a Secret
+            # object / mounted volume — visible in `kubectl describe pod`
+            # and in any crash dump.
+            - name: DATABASE_URL
+              value: "postgresql://notes_admin:Sup3rSecretPass!@db:5432/notes_prod"
+            - name: JWT_SIGNING_SECRET
+              value: "hardcoded-jwt-signing-secret-2024"
+            - name: AWS_SECRET_ACCESS_KEY
+              value: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+          # No resource requests/limits: a single pod can exhaust node
+          # memory/CPU and starve every other workload on the node.
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vulnerable-notes-svc
+spec:
+  type: LoadBalancer
+  selector:
+    app: vulnerable-notes
+  ports:
+    - port: 5000
+      targetPort: 5000

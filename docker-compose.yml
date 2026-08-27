@@ -1,0 +1,27 @@
+version: "3.8"
+
+services:
+  web:
+    build: .
+    ports:
+      # Binds to all interfaces, not just localhost.
+      - "0.0.0.0:5000:5000"
+    privileged: true
+    environment:
+      # Hardcoded credentials in compose, checked straight into git.
+      - DATABASE_URL=postgresql://notes_admin:Sup3rSecretPass!@db:5432/notes_prod
+      - FLASK_SECRET_KEY=dev-secret-key-12345
+      - JWT_SIGNING_SECRET=hardcoded-jwt-signing-secret-2024
+    depends_on:
+      - db
+
+  db:
+    image: postgres:13
+    environment:
+      - POSTGRES_USER=notes_admin
+      - POSTGRES_PASSWORD=Sup3rSecretPass!
+      - POSTGRES_DB=notes_prod
+    ports:
+      # Database port exposed directly to the host network, not just to
+      # the compose-internal network.
+      - "5432:5432"

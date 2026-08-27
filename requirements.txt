@@ -1,0 +1,14 @@
+# Pinned to versions with known, historical CVEs — for SCA / pip-audit test coverage.
+# Do not upgrade these in this repo; the whole point is that they stay vulnerable.
+
+Flask==0.12.2
+Werkzeug==0.15.4
+Jinja2==2.10.1
+PyYAML==5.1
+Pillow==8.1.0
+requests==2.19.1
+urllib3==1.24.1
+cryptography==2.3
+PyJWT==1.7.1
+Flask-SQLAlchemy==2.4.0
+itsdangerous==1.1.0
